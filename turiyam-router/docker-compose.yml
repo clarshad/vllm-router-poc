@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  turiyam-router:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_OPTIONAL_DEP: semantic_cache
+    image: turiyam-router:latest
+    container_name: turiyam-router
+    ports:
+      - "8001:8001"      # Router API
+      - "29000:29000"    # Prometheus metrics
+    environment:
+      # Service Discovery
+      - SERVICE_DISCOVERY=static
+      - STATIC_BACKENDS=http://backend1:8000,http://backend2:8000
+      - STATIC_MODELS=dall-e-3,gpt-4
+      - STATIC_MODEL_TYPES=image,chat
+      
+      # Routing Logic
+      - ROUTING_LOGIC=roundrobin
+      
+      # Monitoring
+      - ENGINE_STATS_INTERVAL=30
+      - REQUEST_STATS_WINDOW=60
+      - LOG_STATS=true
+      
+      # Server Config
+      - HOST=0.0.0.0
+      - PORT=8001
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    restart: unless-stopped
+    
+    networks:
+      - turiyam-network
+
+  # Example backend service (replace with your actual image generation backend)
+  # backend1:
+  #   image: your-dalle-backend:latest
+  #   ports:
+  #     - "8000:8000"
+  #   networks:
+  #     - turiyam-network
+
+networks:
+  turiyam-network:
+    driver: bridge
