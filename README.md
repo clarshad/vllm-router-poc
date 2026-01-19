@@ -46,6 +46,16 @@ vllm-router --help
 
 Start a couple of mocked backend servers, that responds like an OpenAI/vLLM server.
 
+First, set up a virtual environment and install dependencies:
+
+```
+python3 -m venv vrouter-env
+source vrouter-env/bin/activate
+pip install -r requirements.txt
+```
+
+Then start the mock vLLM servers:
+
 ```
 uvicorn mock_vllm:app --port 9001
 uvicorn mock_vllm:app --port 9002
